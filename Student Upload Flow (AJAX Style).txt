@@ -1,0 +1,141 @@
+┌─────────────────────────────────────────────────────────────┐
+│                    1. STUDENT VISITS UPLOAD PAGE            │
+│                    URL: http://127.0.0.1:8000/              │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│              2. URL ROUTING (urls.py)                       │
+│              path('', views.student_interface)              │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│              3. VIEW: student_interface()                   │
+│              - Queries all TeacherQuestion.objects.all()    │
+│              - Passes to template: {'questions': questions} │
+│              - Renders 'student/upload.html'                │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│              4. TEMPLATE: student/upload.html               │
+│              - Shows dropdown with all questions            │
+│              - Dropdown options from {{ questions }}        │
+│              - Has file upload input                        │
+│              - Form has NO action attribute (uses JS)       │
+│              - JavaScript event listener on submit          │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│              5. STUDENT FILLS FORM                          │
+│              - Selects question from dropdown               │
+│              - Uploads image file                           │
+│              - Clicks "Submit Answer" button                │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│              6. JAVASCRIPT HANDLES SUBMISSION               │
+│              (Look at the <script> section in upload.html)  │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│              7. JAVASCRIPT STEPS:                           │
+│                                                              │
+│              a. e.preventDefault()                          │
+│                 → Stops traditional form submission         │
+│                                                              │
+│              b. Get form values:                            │
+│                 questionId = "Q1"                           │
+│                 imageFile = <uploaded file>                 │
+│                                                              │
+│              c. Create FormData:                            │
+│                 formData.append("question_id", questionId)  │
+│                 formData.append("image", imageFile)         │
+│                                                              │
+│              d. Get CSRF token from cookie:                 │
+│                 csrftoken = getCookie("csrftoken")          │
+│                                                              │
+│              e. Show loading spinner                        │
+│                                                              │
+│              f. FETCH API CALL:                             │
+│                 fetch("/api/grade/", {                      │
+│                     method: "POST",                         │
+│                     headers: {                              │
+│                         "X-CSRFToken": csrftoken,           │
+│                         "Accept": "application/json"        │
+│                     },                                      │
+│                     body: formData                          │
+│                 })                                          │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│              8. DJANGO RECEIVES FETCH REQUEST               │
+│              POST /api/grade/                               │
+│              Headers: X-CSRFToken, Accept: application/json  │
+│              Body: question_id="Q1", image=<file>           │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│              9. URL ROUTING                                 │
+│              path('api/', include('autograder.urls'))       │
+│              → path('grade/', views.grade_answer)           │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│              10. VIEW: grade_answer()                       │
+│              - Receives question_id="Q1"                    │
+│              - Receives uploaded image                      │
+│              - Queries TeacherQuestion.objects.get("Q1")    │
+│              - Extracts keywords                            │
+│              - Runs OCR                                     │
+│              - Grades answer                                │
+│              - Returns JsonResponse({                       │
+│                    "success": True,                         │
+│                    "grade": 80.0,                           │
+│                    "matched": [...],                        │
+│                    "missing": [...]                         │
+│                })                                           │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│              11. JAVASCRIPT RECEIVES JSON RESPONSE          │
+│              const data = await response.json()             │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│              12. JAVASCRIPT UPDATES PAGE (NO RELOAD)        │
+│                                                              │
+│              a. Hide upload form:                           │
+│                 document.querySelector(".card").classList   │
+│                     .add("d-none")                          │
+│                                                              │
+│              b. Show result card:                           │
+│                 document.getElementById("resultCard")       │
+│                     .classList.remove("d-none")             │
+│                                                              │
+│              c. Fill result data:                           │
+│                 document.getElementById("grade")            │
+│                     .textContent = data.grade + "%"         │
+│                                                              │
+│                 document.getElementById("corrected_text")   │
+│                     .textContent = data.corrected_text      │
+│                                                              │
+│                 // Create badges for each keyword:          │
+│                 data.matched.map(k =>                       │
+│                     `<span class="badge bg-success">${k}</span>`│
+│                 ).join("")                                  │
+│                                                              │
+│                 data.missing.map(k =>                       │
+│                     `<span class="badge bg-danger">${k}</span>` │
+│                 ).join("")                                  │
+│                                                              │
+│              d. Show stats:                                 │
+│                 "4/5 keywords matched"                      │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│              13. STUDENT SEES RESULTS ON SAME PAGE          │
+│              - Grade: 80%                                    │
+│              - Extracted text displayed                     │
+│              - Matched keywords as green badges             │
+│              - Missing keywords as red badges               │
+│              - "Submit Another" button to reset             │
+└─────────────────────────────────────────────────────────────┘

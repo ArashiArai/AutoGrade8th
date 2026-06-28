@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Teacher Dashboard{% endblock %}
+
+{% block content %}
+<!-- teacher dashboard main logic page  -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">Teacher Dashboard <i class="ri-group-fill"></i></h4>
+                <div>
+                    <a href="{% url 'home' %}" class="btn btn-light btn-sm me-2">
+                        <i class="ri-home-line me-1"></i>Home
+                    </a>
+                    <form method="post" action="{% url 'logout' %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger btn-sm">
+                            <i class="ri-logout-box-line me-1"></i>Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'add_teacher_question' %}" class="btn btn-success mb-3">
+                    Add New Question <i class="ri-file-add-line"></i>
+                </a>
+                
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered">
+                        <thead class="table-primary">
+                            <tr>
+                                <th>Question ID</th>
+                                <th>Question Text</th>
+                                <th>Keywords</th>
+                                <th>Submissions</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for q in questions %}
+                            <tr>
+                                <td><strong>{{ q.question_id }}</strong></td>
+                                <td>{{ q.question_text|truncatewords:10 }}</td>
+                                <td>{{ q.get_expected_keywords|length }} keywords</td>
+                                <td><span class="badge bg-info">{{ q.studentanswer_set.count }}</span></td>
+                                <td>{{ q.created_at|date:"Y-m-d H:i" }}</td>
+                                <td>
+                                    <a href="{% url 'question_analytics' q.question_id %}" 
+                                       class="btn btn-sm btn-primary">Analytics</a>
+                                    <a href="{% url 'add_teacher_question' %}?edit={{ q.question_id }}" 
+                                       class="btn btn-sm btn-success">Edit</a>
+                                    <a href="{% url 'delete_teacher_question' q.question_id %}" 
+                                       class="btn btn-sm btn-danger"
+                                       onclick="return confirm('Are you sure?')">Delete</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted">No questions added yet</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+      /*  background color ko lagi*/
+      body {
+        background: linear-gradient(135deg, #8dbfff, #c7d2fe, #eddeff);
+        min-height: 100vh;
+        padding-top: 100px;
+        padding-bottom: 40px;
+      }
+</style>
+{% endblock %}

@@ -1,0 +1,29 @@
+STUDENT SIDE:
+1. Visit / → student_interface() → upload.html
+2. Select question + upload image
+3. JavaScript fetch() → /api/grade/
+4. grade_answer() processes → returns JSON
+5. JavaScript updates page → shows results
+
+TEACHER SIDE:
+1. Visit /teacher/dashboard/ → teacher_dashboard() → dashboard.html
+2. Click "Add Question" → add_teacher_question() → add_question.html
+3. Fill form → POST → saves to database
+4. Redirects back to dashboard
+
+DATABASE:
+TeacherQuestion:
+  - question_id (unique)
+  - question_text
+  - expected_keywords (comma-separated)
+  - model_answer
+  - created_at
+
+StudentAnswer: (exists but not used)
+  - question (ForeignKey to TeacherQuestion)
+  - extracted_text
+  - marks
+  - matched_keywords (JSON)
+  - missing_keywords (JSON)
+  - uploaded_image
+  - created_at

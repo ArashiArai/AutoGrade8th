@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Auto-Grader{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+  <div class="mb-4">
+    <div style="font-size: 5rem; color: #4361ee; margin-bottom: 20px;">
+      <i class="fas fa-robot"></i>
+    </div>
+    <h1 class="display-3 fw-bold mb-3">Welcome to AutoGrade <i class="ri-robot-3-line"></i></h1>
+    <p class="lead text-muted mb-5">An AI-Powered Answer Sheet Evaluator</p>
+    
+    {% if user.is_authenticated %}
+      <div class="mb-3">
+        <span class="badge bg-success fs-6 px-3 py-2">
+          <i class="ri-user-line me-1"></i>Logged in as: {{ user.username }}
+        </span>
+      </div>
+      <a href="{% url 'student_interface' %}" class="btn btn-primary btn-lg px-5 py-3 me-3">
+        <i class="fas fa-upload me-2"></i>Upload Answer <i class="ri-image-add-fill"></i>
+      </a>
+      {% if user.is_staff %}
+      <a href="{% url 'teacher_dashboard' %}" class="btn btn-success btn-lg px-5 py-3 me-3">
+        <i class="fas fa-chalkboard-teacher me-2"></i>Teacher Dashboard <i class="ri-admin-fill"></i>
+      </a>
+      {% endif %}
+      <form method="post" action="{% url 'logout' %}" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger btn-lg px-5 py-3">
+          <i class="ri-logout-box-line me-2"></i>Logout
+        </button>
+      </form>
+    {% else %}
+      <a href="{% url 'login' %}" class="btn btn-primary btn-lg px-5 py-3">
+        <i class="fas fa-sign-in-alt me-2"></i>Log In to Start
+      </a>
+    {% endif %}
+  </div>
+
+  <div class="row mt-5 g-4 justify-content-center">
+    <div class="col-md-4">
+      <div class="card border-0 shadow h-100" style= "background: linear-gradient(135deg, #f6f6f6, #eaeefc);">
+        <div class="card-body text-center p-4">
+          <div class="mb-3 text-primary" style="font-size: 2.5rem;">
+            <i class="fas fa-camera"></i>
+          </div>
+          <h4 class="card-title fw-bold">Upload Image</h4>
+          <p class="text-muted">Upload images of handwritten answers via mobile</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-md-4">
+      <div class="card border-0 shadow h-100" style= "background: linear-gradient(135deg, #f6f6f6, #eaeefc);">
+        <div class="card-body text-center p-4">
+          <div class="mb-3 text-primary" style="font-size: 2.5rem;">
+            <i class="fas fa-brain"></i>
+          </div>
+          <h4 class="card-title fw-bold">Grade Evaluation</h4>
+          <p class="text-muted">Evaluate your grade with EasyOCR + keyword analysis </p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-md-4 ">
+      <div class="card border-0 shadow h-100" style= "background: linear-gradient(135deg, #f6f6f6, #eaeefc);">
+        <div class="card-body text-center p-4">
+          <div class="mb-3 text-primary" style="font-size: 2.5rem;">
+            <i class="fas fa-chart-line"></i>
+          </div>
+          <h4 class="card-title fw-bold">Instant Feedback</h4>
+          <p class="text-muted">See matched/missing keywords and final grade</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /*  background color ko lagi*/
+      body {
+        background: linear-gradient(135deg, #8dbfff, #c7d2fe, #eddeff);
+        min-height: 100vh;
+        padding-top: 10px;
+        padding-bottom: 40px;
+      }
+  .card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(67,97,238,0.15)!important; transition: all 0.3s ease; }
+</style>
+
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+{% endblock %}

@@ -1,0 +1,48 @@
+┌─────────────────────────────────────────────────────────────┐
+│              1. TEACHER CLICKS "ADD NEW QUESTION"           │
+│              URL: http://127.0.0.1:8000/teacher/add/        │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│              2. URL ROUTING                                 │
+│              path('teacher/add/', views.add_teacher_question)│
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│              3. VIEW: add_teacher_question()                │
+│              - If GET request:                              │
+│                * Queries all questions                      │
+│                * Checks if ?edit=Q1 parameter exists        │
+│                * Renders 'teacher/add_question.html'        │
+│                * Passes: {'questions': questions}           │
+│                                                              │
+│              - If POST request:                             │
+│                * Validates form data                        │
+│                * Saves to database:                         │
+│                  TeacherQuestion.objects.update_or_create(  │
+│                      question_id=question_id,               │
+│                      defaults={...}                         │
+│                  )                                          │
+│                * Shows success message                      │
+│                * Re-renders form with message               │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│              4. TEMPLATE: teacher/add_question.html         │
+│              - Extends 'base.html'                          │
+│              - Form method="post" (traditional submission)  │
+│              - Pre-fills form if ?edit=Q1 parameter:        │
+│                <input value="{{ request.GET.edit }}" ...>   │
+│                <textarea>{% for q in questions %}          │
+│                  {% if q.question_id == request.GET.edit %}│
+│                    {{ q.question_text }}                    │
+│                  {% endif %}                                │
+│                {% endfor %}</textarea>                     │
+│                                                              │
+│              - On POST with success:                        │
+│                {% if success_message %}                     │
+│                  <div class="alert alert-success">          │
+│                    {{ success_message }}                    │
+│                  </div>                                     │
+│                {% endif %}                                  │
+└─────────────────────────────────────────────────────────────┘

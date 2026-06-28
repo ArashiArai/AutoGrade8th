@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - Auto-Grader{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+  <div class="col-md-5">
+    <div class="card shadow-lg border-0" style="border-radius: 16px;">
+      <div class="card-header bg-primary text-white text-center py-4" style="border-radius: 16px 16px 0 0;">
+        <h3 class="mb-0">
+          <i class="ri-login-box-line me-2"></i>Login to AutoGrade
+        </h3>
+      </div>
+      <div class="card-body p-5">
+        {% if form.errors %}
+        <div class="alert alert-danger" role="alert">
+          <i class="ri-error-warning-line me-2"></i>
+          <strong>Login failed!</strong> Please check your username and password.
+        </div>
+        {% endif %}
+
+        {% if next %}
+          {% if user.is_authenticated %}
+          <div class="alert alert-warning" role="alert">
+            Your account doesn't have access to this page. Please login with an account that has access.
+          </div>
+          {% endif %}
+        {% endif %}
+
+        <form method="post" action="{% url 'login' %}">
+          {% csrf_token %}
+          
+          <div class="mb-4">
+            <label for="id_username" class="form-label fw-bold">
+              <i class="ri-user-line me-1"></i>Username
+            </label>
+            <input 
+              type="text" 
+              name="username" 
+              id="id_username"
+              class="form-control form-control-lg" 
+              placeholder="Enter your username"
+              required 
+              autofocus
+              style="border-radius: 10px;"
+            >
+          </div>
+
+          <div class="mb-4">
+            <label for="id_password" class="form-label fw-bold">
+              <i class="ri-lock-line me-1"></i>Password
+            </label>
+            <input 
+              type="password" 
+              name="password" 
+              id="id_password"
+              class="form-control form-control-lg" 
+              placeholder="Enter your password"
+              required
+              style="border-radius: 10px;"
+            >
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg w-100 mb-3" style="border-radius: 10px;">
+            <i class="ri-login-circle-line me-2"></i>Login
+          </button>
+
+          <input type="hidden" name="next" value="{{ next }}" />
+        </form>
+
+        <hr class="my-4">
+
+        <div class="text-center text-muted">
+          <p class="mb-2">
+            <i class="ri-information-line me-1"></i>
+            <strong>Students:</strong> No login required for uploading answers
+          </p>
+          <a href="{% url 'student_interface' %}" class="btn btn-outline-secondary btn-sm" style="border-radius: 8px;">
+            <i class="ri-arrow-left-line me-1"></i>Go to Student Upload
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center mt-4 text-muted">
+      <small>
+        <i class="ri-shield-check-line me-1"></i>
+        Teacher accounts only. Contact admin for access.
+      </small>
+    </div>
+  </div>
+</div>
+
+<style>
+  body {
+    background: linear-gradient(135deg, #8dbfff, #c7d2fe, #eddeff);
+    min-height: 100vh;
+  }
+  
+  .card:hover {
+    transform: translateY(-5px);
+    transition: all 0.3s ease;
+  }
+  
+  .btn-primary {
+    background-color: #4361ee;
+    border-color: #4361ee;
+    font-weight: 600;
+  }
+  
+  .btn-primary:hover {
+    background-color: #3a56d4;
+    border-color: #3a56d4;
+    transform: translateY(-1px);
+  }
+  
+  .form-control:focus {
+    border-color: #4361ee;
+    box-shadow: 0 0 0 0.2rem rgba(67, 97, 238, 0.15);
+  }
+</style>
+{% endblock %}

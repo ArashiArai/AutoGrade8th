@@ -1,0 +1,247 @@
+{% extends 'base.html' %}
+
+{% block title %}Analytics - {{ question.question_id }}{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">Question Analytics <i class="ri-bar-chart-box-line"></i></h4>
+                <div>
+                    <a href="{% url 'teacher_dashboard' %}" class="btn btn-light btn-sm">
+                        <i class="ri-arrow-left-line me-1"></i>Back to Dashboard
+                    </a>
+                    <form method="post" action="{% url 'logout' %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger btn-sm">
+                            <i class="ri-logout-box-line me-1"></i>Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <!-- Question Info -->
+                <div class="alert alert-info mb-4">
+                    <h5 class="mb-2">
+                        <strong>Question ID:</strong> {{ question.question_id }}
+                    </h5>
+                    <p class="mb-0">
+                        <strong>Question:</strong> {{ question.question_text }}
+                    </p>
+                </div>
+
+                <!-- Stats Cards Row -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card text-center border-primary">
+                            <div class="card-body">
+                                <h6 class="text-muted">Total Submissions</h6>
+                                <h2 class="text-primary mb-0">{{ stats.total }}</h2>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="card text-center border-info">
+                            <div class="card-body">
+                                <h6 class="text-muted">Class Average</h6>
+                                <h2 class="mb-0 {% if stats.average >= 70 %}text-success{% elif stats.average >= 50 %}text-warning{% else %}text-danger{% endif %}">
+                                    {{ stats.average }}%
+                                </h2>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="card text-center border-success">
+                            <div class="card-body">
+                                <h6 class="text-muted">Highest Score</h6>
+                                <h2 class="text-success mb-0">{{ stats.highest }}%</h2>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="card text-center border-danger">
+                            <div class="card-body">
+                                <h6 class="text-muted">Lowest Score</h6>
+                                <h2 class="text-danger mb-0">{{ stats.lowest }}%</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pass/Fail Bar -->
+                {% if stats.total > 0 %}
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title">Pass/Fail Distribution</h5>
+
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-success">
+                                <strong>Passing (≥70%):</strong> {{ stats.passing }} students
+                            </span>
+
+                            <span class="text-danger">
+                                <strong>Failing (&lt;70%):</strong> {{ stats.failing }} students
+                            </span>
+                        </div>
+
+                        <div class="progress" style="height: 30px;">
+                            {% if stats.passing > 0 %}
+                            <div class="progress-bar bg-success"
+                                 role="progressbar"
+                                 style="width: {{ stats.passing_percentage }}%;"
+                                 aria-valuenow="{{ stats.passing_percentage }}"
+                                 aria-valuemin="0"
+                                 aria-valuemax="100">
+                                {% if stats.passing_percentage > 10 %}
+                                    {{ stats.passing_percentage|floatformat:0 }}%
+                                {% endif %}
+                            </div>
+                            {% endif %}
+
+                            {% if stats.failing > 0 %}
+                            <div class="progress-bar bg-danger"
+                                 role="progressbar"
+                                 style="width: {{ stats.failing_percentage }}%;"
+                                 aria-valuenow="{{ stats.failing_percentage }}"
+                                 aria-valuemin="0"
+                                 aria-valuemax="100">
+                                {% if stats.failing_percentage > 10 %}
+                                    {{ stats.failing_percentage|floatformat:0 }}%
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Most Missed Keywords -->
+                {% if most_missed %}
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title">Most Commonly Missed Keywords</h5>
+
+                        <p class="text-muted">
+                            These keywords were most frequently missing from student answers
+                        </p>
+
+                        <div class="list-group">
+                            {% for item in most_missed %}
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <strong class="text-danger">{{ item.keyword }}</strong>
+
+                                    <span class="badge bg-danger">
+                                        {{ item.count }} / {{ stats.total }} students ({{ item.percentage }}%)
+                                    </span>
+                                </div>
+
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar bg-danger"
+                                         role="progressbar"
+                                         style="width: {{ item.percentage }}%;"
+                                         aria-valuenow="{{ item.percentage }}"
+                                         aria-valuemin="0"
+                                         aria-valuemax="100">
+                                        {{ item.percentage }}%
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- All Submissions Table -->
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">All Submissions</h5>
+
+                        {% if submissions %}
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Final Grade</th>
+                                        <th>Keyword Score</th>
+                                        <th>Semantic Score</th>
+                                        <th>Submitted</th>
+                                        <th>OCR Warning</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {% for submission in submissions %}
+                                    <tr class="{% if submission.marks >= 70 %}table-success{% elif submission.marks >= 50 %}table-warning{% else %}table-danger{% endif %}">
+                                        <td>{{ submission.student_name|default:"Anonymous" }}</td>
+
+                                        <td>
+                                            <strong>{{ submission.marks }}%</strong>
+                                        </td>
+
+                                        <td>{{ submission.keyword_score }}%</td>
+
+                                        <td>{{ submission.semantic_score }}%</td>
+
+                                        <td>
+                                            {{ submission.created_at|date:"Y-m-d H:i" }}
+                                        </td>
+
+                                        <td class="text-center">
+                                            {% if submission.extracted_text|length < 20 %}
+                                            <span class="badge bg-warning"
+                                                  title="Very short OCR extraction - may be unreliable">
+                                                ⚠️ Low Confidence
+                                            </span>
+                                            {% else %}
+                                            <span class="text-success">✓</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {% else %}
+                        <p class="text-muted text-center">
+                            No submissions yet for this question.
+                        </p>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background: linear-gradient(135deg, #8dbfff, #c7d2fe, #eddeff);
+        min-height: 100vh;
+        padding-top: 100px;
+        padding-bottom: 40px;
+    }
+
+    .card {
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        margin-bottom: 1rem;
+    }
+
+    .progress {
+        border-radius: 10px;
+    }
+
+    .list-group-item {
+        border-left: 4px solid #dc3545;
+    }
+</style>
+{% endblock %}

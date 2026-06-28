@@ -1,0 +1,28 @@
+# Python/Django
+__pycache__/
+*.py[cod]
+*.so
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+db.sqlite3
+media/
+staticfiles/
+
+# Conda
+env/
+envs/
+conda-meta/
+
+# IDE/OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+*.env
+local_settings.py
+*.sqlite3
+db.sqlite3
