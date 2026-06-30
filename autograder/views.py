@@ -5,8 +5,12 @@ from django.http import JsonResponse
 from django.shortcuts import render, redirect
 from django.views.decorators.csrf import csrf_exempt
 from django.core.files.storage import default_storage
-from django.contrib.auth.decorators import user_passes_test
-from .models import TeacherQuestion, StudentAnswer
+from django.contrib.auth.decorators import user_passes_test, login_required
+from django.contrib.auth.models import User
+from django.contrib.auth import login as auth_login
+from django.contrib.auth.views import LoginView
+from django.urls import reverse
+from .models import TeacherQuestion, StudentAnswer, Student
 from .ocr_engine import run_ocr
 from .text_correction import correct_text
 from .grader import grade_text_combined
@@ -14,9 +18,57 @@ from .grader import grade_text_combined
 logger = logging.getLogger(__name__)
 
 
-# ==================== STUDENT GRADING API ====================
+# ==================== ROLE-BASED LOGIN ====================
+
+class RoleBasedLoginView(LoginView):
+    """Redirects to teacher dashboard or student upload based on is_staff"""
+    template_name = 'registration/login.html'
+
+    def get_success_url(self):
+        if self.request.user.is_staff:
+            return reverse('teacher_dashboard')
+        return reverse('student_interface')
+    
+class StudentLoginView(LoginView):
+    """Dedicated login view for students with its own template"""
+    template_name = 'registration/student_login.html'
+
+    def get_success_url(self):
+        return reverse('student_interface')
+
+
+# ==================== STUDENT AUTH ====================
+
+def student_signup(request):
+    """Student self-registration"""
+    error_message = None
+
+    if request.method == 'POST':
+        username = request.POST.get('username', '').strip()
+        password = request.POST.get('password', '').strip()
+        confirm_password = request.POST.get('confirm_password', '').strip()
+
+        if not username or not password:
+            error_message = "Username and password are required!"
+        elif password != confirm_password:
+            error_message = "Passwords do not match!"
+        elif User.objects.filter(username=username).exists():
+            error_message = "Username already taken!"
+        else:
+            user = User.objects.create_user(username=username, password=password)
+            user.is_staff = False
+            user.save()
+            Student.objects.create(user=user)
+
+            logger.info(f"New student account created: {username}")
+            auth_login(request, user)
+            return redirect('student_interface')
+
+    return render(request, 'registration/signup.html', {'error_message': error_message})
+
 
 @csrf_exempt
+@login_required
 def grade_answer(request):
     """
     Student submits image + question_id → OCR → Correct → Grade → Save → Return result
@@ -32,7 +84,7 @@ def grade_answer(request):
     if not question_id:
         return JsonResponse({"error": "question_id is required"}, status=400)
     
-    logger.info(f"Grading request received for question_id: '{question_id}'")
+    logger.info(f"Grading request received for question_id: '{question_id}' from user: '{request.user.username}'")
     
     # Step 2: Fetch TeacherQuestion from database
     try:
@@ -70,14 +122,12 @@ def grade_answer(request):
         model_answer_embedding = teacher_question.get_embedding()
         
         if model_answer_embedding is None:
-            # Old question without embedding - compute it now
             logger.warning(f"Question '{question_id}' has no embedding. Computing on-the-fly...")
             from .semantic_grader import compute_embedding
             import json
             
             model_answer_embedding = compute_embedding(teacher_question.model_answer)
             if model_answer_embedding is not None:
-                # Save it for future use
                 teacher_question.model_answer_embedding = json.dumps(model_answer_embedding.tolist())
                 teacher_question.save()
                 logger.info(f"Saved embedding for question '{question_id}'")
@@ -98,12 +148,12 @@ def grade_answer(request):
         
         logger.info(f"Grading complete: {grade_percentage}% (keyword: {keyword_percentage}%, semantic: {semantic_percentage}%)")
         
-        # Step 8: Save to StudentAnswer model
-        student_name = request.POST.get('student_name', '').strip() or 'Anonymous'
+        # Step 8: Save to StudentAnswer model — student_name now comes from logged-in user
         student_answer = StudentAnswer.objects.create(
             question=teacher_question,
             question_id_ref=question_id,
-            student_name=student_name,
+            student_name=request.user.username,
+            student_account=request.user,
             extracted_text=extracted_text,
             marks=grade_percentage,
             matched_keywords=','.join(sorted(matched)),
@@ -153,7 +203,6 @@ def grade_answer(request):
         }, status=500)
     
     finally:
-        # Step 10: Cleanup temp file
         if os.path.exists(full_path):
             try:
                 os.remove(full_path)
@@ -195,7 +244,6 @@ def add_teacher_question(request):
             error_message = "Model answer is required!"
         else:
             try:
-                # Create or update question
                 question, created = TeacherQuestion.objects.update_or_create(
                     question_id=question_id,
                     defaults={
@@ -205,7 +253,6 @@ def add_teacher_question(request):
                     }
                 )
                 
-                # Compute and store model answer embedding
                 from .semantic_grader import compute_embedding
                 import json
                 
@@ -219,7 +266,6 @@ def add_teacher_question(request):
                 else:
                     logger.warning(f"Failed to compute embedding for question '{question_id}'")
                 
-                # Parse and show keywords for confirmation
                 parsed_keywords = question.get_expected_keywords()
                 
                 success_message = f" Question '{question_id}' {'created' if created else 'updated'} successfully!"
@@ -232,7 +278,6 @@ def add_teacher_question(request):
             except Exception as e:
                 error_message = f"Error saving question: {str(e)}"
     
-    # GET request or after POST - show form
     questions = TeacherQuestion.objects.all()
     return render(request, 'teacher/add_question.html', {
         'questions': questions,
@@ -260,19 +305,16 @@ def question_analytics(request, question_id):
     from django.db.models import Avg, Max, Min
     from collections import Counter
     
-    # Get the question
     try:
         teacher_question = TeacherQuestion.objects.get(question_id=question_id)
     except TeacherQuestion.DoesNotExist:
         logger.error(f"Question '{question_id}' not found for analytics")
         return redirect('teacher_dashboard')
     
-    # Query 1: All submissions for this question
     submissions = StudentAnswer.objects.filter(
         question__question_id=question_id
     ).order_by('-created_at')
     
-    # Query 2: Score distribution statistics
     total_submissions = submissions.count()
     
     if total_submissions > 0:
@@ -286,7 +328,6 @@ def question_analytics(request, question_id):
         highest = stats_agg['max_score'] or 0
         lowest = stats_agg['min_score'] or 0
         
-        # Count passing/failing
         passing_count = submissions.filter(marks__gte=70).count()
         failing_count = total_submissions - passing_count
         passing_percentage = (passing_count / total_submissions) * 100 if total_submissions > 0 else 0
@@ -300,18 +341,14 @@ def question_analytics(request, question_id):
         passing_percentage = 0
         failing_percentage = 0
     
-    # Query 3: Most missed keywords
     all_missing = []
     for submission in submissions:
         if submission.missing_keywords and submission.missing_keywords.strip():
-            # Split and clean keywords
             keywords = [k.strip() for k in submission.missing_keywords.split(',') if k.strip()]
             all_missing.extend(keywords)
     
-    # Count and get top 5
     most_missed = Counter(all_missing).most_common(5)
     
-    # Calculate percentage for each missed keyword
     most_missed_with_percentage = []
     for keyword, count in most_missed:
         percentage = (count / total_submissions) * 100 if total_submissions > 0 else 0
@@ -342,6 +379,7 @@ def question_analytics(request, question_id):
 
 # ==================== STUDENT INTERFACE ====================
 
+@login_required
 def student_interface(request):
     """Student upload page"""
     questions = TeacherQuestion.objects.all()
@@ -351,7 +389,7 @@ def student_interface(request):
         'questions': questions
     })
 
-#lululul homepage
+
 def home(request):
     """Render the homepage"""
     return render(request, 'home.html')

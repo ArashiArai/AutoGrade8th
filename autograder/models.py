@@ -2,6 +2,7 @@
 # autograder/models.py
 from django.db import models
 from django.utils import timezone
+from django.contrib.auth.models import User
 
 class TeacherQuestion(models.Model):
     """Teacher-created questions with keywords for grading"""
@@ -43,12 +44,25 @@ class TeacherQuestion(models.Model):
     def __str__(self):
         return f"{self.question_id}: {self.question_text[:50]}..."
 
+class Student(models.Model):
+    """Links a Django User account to student-specific data"""
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='student_profile')
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = "Student"
+        verbose_name_plural = "Students"
+
+    def __str__(self):
+        return self.user.username
 
 class StudentAnswer(models.Model):
     """Student answer submissions (optional - for storing results)"""
     question = models.ForeignKey(TeacherQuestion, on_delete=models.CASCADE, null=True, blank=True)
     question_id_ref = models.CharField(max_length=100, blank=True)  # Store question_id if question is deleted
     student_name = models.CharField(max_length=200, blank=True)
+    student_account = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='answers')
     extracted_text = models.TextField()
     marks = models.FloatField(default=0.0)
     matched_keywords = models.TextField(blank=True)  # JSON string

@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Login - Auto-Grader{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+  <div class="col-md-5">
+    <div class="card shadow-lg border-0" style="border-radius: 16px;">
+      <div class="card-header bg-success text-white text-center py-4" style="border-radius: 16px 16px 0 0;">
+        <h3 class="mb-0">
+          <i class="ri-graduation-cap-line me-2"></i>Student Login
+        </h3>
+      </div>
+      <div class="card-body p-5">
+        {% if form.errors %}
+        <div class="alert alert-danger" role="alert">
+          <i class="ri-error-warning-line me-2"></i>
+          <strong>Login failed!</strong> Please check your username and password.
+        </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'student_login' %}">
+          {% csrf_token %}
+
+          <div class="mb-4">
+            <label for="id_username" class="form-label fw-bold">
+              <i class="ri-user-line me-1"></i>Username
+            </label>
+            <input
+              type="text"
+              name="username"
+              id="id_username"
+              class="form-control form-control-lg"
+              placeholder="Enter your username"
+              required
+              autofocus
+              style="border-radius: 10px;"
+            >
+          </div>
+
+          <div class="mb-4">
+            <label for="id_password" class="form-label fw-bold">
+              <i class="ri-lock-line me-1"></i>Password
+            </label>
+            <input
+              type="password"
+              name="password"
+              id="id_password"
+              class="form-control form-control-lg"
+              placeholder="Enter your password"
+              required
+              style="border-radius: 10px;"
+            >
+          </div>
+
+          <button type="submit" class="btn btn-success btn-lg w-100 mb-3" style="border-radius: 10px;">
+            <i class="ri-login-circle-line me-2"></i>Login
+          </button>
+
+          <input type="hidden" name="next" value="{{ next }}" />
+        </form>
+
+        <hr class="my-4">
+
+        <div class="text-center text-muted">
+          <p class="mb-0">
+            New here?
+            <a href="{% url 'student_signup' %}">Create an account</a>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center mt-4 text-muted">
+      <small>
+        <i class="ri-information-line me-1"></i>
+        Teacher? <a href="{% url 'login' %}">Login here instead</a>
+      </small>
+    </div>
+  </div>
+</div>
+
+<style>
+  body {
+    background: linear-gradient(135deg, #a8e6cf, #dcedc1, #c7f0d8);
+    min-height: 100vh;
+  }
+
+  .card:hover {
+    transform: translateY(-5px);
+    transition: all 0.3s ease;
+  }
+
+  .btn-success {
+    background-color: #2e7d32;
+    border-color: #2e7d32;
+    font-weight: 600;
+  }
+
+  .btn-success:hover {
+    background-color: #256428;
+    border-color: #256428;
+    transform: translateY(-1px);
+  }
+
+  .form-control:focus {
+    border-color: #2e7d32;
+    box-shadow: 0 0 0 0.2rem rgba(46, 125, 50, 0.15);
+  }
+</style>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign Up - Auto-Grader{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+  <div class="col-md-5">
+    <div class="card shadow-lg border-0" style="border-radius: 16px;">
+      <div class="card-header bg-success text-white text-center py-4" style="border-radius: 16px 16px 0 0;">
+        <h3 class="mb-0">
+          <i class="ri-user-add-line me-2"></i>Create Student Account
+        </h3>
+      </div>
+      <div class="card-body p-5">
+        {% if error_message %}
+        <div class="alert alert-danger" role="alert">
+          <i class="ri-error-warning-line me-2"></i>
+          {{ error_message }}
+        </div>
+        {% endif %}
+
+        <form method="post">
+          {% csrf_token %}
+
+          <div class="mb-4">
+            <label for="username" class="form-label fw-bold">
+              <i class="ri-user-line me-1"></i>Username
+            </label>
+            <input
+              type="text"
+              name="username"
+              id="username"
+              class="form-control form-control-lg"
+              placeholder="Choose a username"
+              required
+              autofocus
+              style="border-radius: 10px;"
+            >
+          </div>
+
+          <div class="mb-4">
+            <label for="password" class="form-label fw-bold">
+              <i class="ri-lock-line me-1"></i>Password
+            </label>
+            <input
+              type="password"
+              name="password"
+              id="password"
+              class="form-control form-control-lg"
+              placeholder="Create a password"
+              required
+              style="border-radius: 10px;"
+            >
+          </div>
+
+          <div class="mb-4">
+            <label for="confirm_password" class="form-label fw-bold">
+              <i class="ri-lock-line me-1"></i>Confirm Password
+            </label>
+            <input
+              type="password"
+              name="confirm_password"
+              id="confirm_password"
+              class="form-control form-control-lg"
+              placeholder="Re-enter your password"
+              required
+              style="border-radius: 10px;"
+            >
+          </div>
+
+          <button type="submit" class="btn btn-success btn-lg w-100 mb-3" style="border-radius: 10px;">
+            <i class="ri-user-add-line me-2"></i>Sign Up
+          </button>
+        </form>
+
+        <hr class="my-4">
+
+        <div class="text-center text-muted">
+          <p class="mb-0">
+            Already have an account?
+            <a href="{% url 'student_login' %}">Login here</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  body {
+    background: linear-gradient(135deg, #8dbfff, #c7d2fe, #eddeff);
+    min-height: 100vh;
+  }
+
+  .card:hover {
+    transform: translateY(-5px);
+    transition: all 0.3s ease;
+  }
+
+  .btn-success {
+    font-weight: 600;
+  }
+
+  .form-control:focus {
+    border-color: #4361ee;
+    box-shadow: 0 0 0 0.2rem rgba(67, 97, 238, 0.15);
+  }
+</style>
+{% endblock %}

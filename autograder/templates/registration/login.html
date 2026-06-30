@@ -29,18 +29,18 @@
 
         <form method="post" action="{% url 'login' %}">
           {% csrf_token %}
-          
+
           <div class="mb-4">
             <label for="id_username" class="form-label fw-bold">
               <i class="ri-user-line me-1"></i>Username
             </label>
-            <input 
-              type="text" 
-              name="username" 
+            <input
+              type="text"
+              name="username"
               id="id_username"
-              class="form-control form-control-lg" 
+              class="form-control form-control-lg"
               placeholder="Enter your username"
-              required 
+              required
               autofocus
               style="border-radius: 10px;"
             >
@@ -50,11 +50,11 @@
             <label for="id_password" class="form-label fw-bold">
               <i class="ri-lock-line me-1"></i>Password
             </label>
-            <input 
-              type="password" 
-              name="password" 
+            <input
+              type="password"
+              name="password"
               id="id_password"
-              class="form-control form-control-lg" 
+              class="form-control form-control-lg"
               placeholder="Enter your password"
               required
               style="border-radius: 10px;"
@@ -71,22 +71,12 @@
         <hr class="my-4">
 
         <div class="text-center text-muted">
-          <p class="mb-2">
+          <small>
             <i class="ri-information-line me-1"></i>
-            <strong>Students:</strong> No login required for uploading answers
-          </p>
-          <a href="{% url 'student_interface' %}" class="btn btn-outline-secondary btn-sm" style="border-radius: 8px;">
-            <i class="ri-arrow-left-line me-1"></i>Go to Student Upload
-          </a>
+            Student? <a href="{% url 'student_login' %}">Login here instead</a>
+          </small>
         </div>
       </div>
-    </div>
-
-    <div class="text-center mt-4 text-muted">
-      <small>
-        <i class="ri-shield-check-line me-1"></i>
-        Teacher accounts only. Contact admin for access.
-      </small>
     </div>
   </div>
 </div>
@@ -96,24 +86,24 @@
     background: linear-gradient(135deg, #8dbfff, #c7d2fe, #eddeff);
     min-height: 100vh;
   }
-  
+
   .card:hover {
     transform: translateY(-5px);
     transition: all 0.3s ease;
   }
-  
+
   .btn-primary {
     background-color: #4361ee;
     border-color: #4361ee;
     font-weight: 600;
   }
-  
+
   .btn-primary:hover {
     background-color: #3a56d4;
     border-color: #3a56d4;
     transform: translateY(-1px);
   }
-  
+
   .form-control:focus {
     border-color: #4361ee;
     box-shadow: 0 0 0 0.2rem rgba(67, 97, 238, 0.15);
