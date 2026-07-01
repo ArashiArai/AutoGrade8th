@@ -242,6 +242,24 @@
             <span id="grade" class="badge bg-success fs-1">0%</span>
           </div>
 
+          <!-- Score Breakdown -->
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <div class="alert alert-info border-0 text-center mb-2">
+                <strong>Keyword Score:</strong>
+                <div class="fs-4 fw-bold mt-1" id="keywordScore">0%</div>
+                <small class="text-muted" id="keywordWeight"></small>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="alert alert-primary border-0 text-center mb-2">
+                <strong>Semantic Score:</strong>
+                <div class="fs-4 fw-bold mt-1" id="semanticScore">0%</div>
+                <small class="text-muted" id="semanticWeight"></small>
+              </div>
+            </div>
+          </div>
+
           <!-- OCR Warning Banner (hidden by default) -->
           <div id="ocrWarningBanner" class="d-none">
             <div class="warning-icon">
@@ -376,6 +394,10 @@
             document.getElementById("resultCard").classList.remove("d-none");
 
             document.getElementById("grade").textContent = data.grade + "%";
+            document.getElementById("keywordScore").textContent = data.keyword_score + "%";
+            document.getElementById("semanticScore").textContent = data.semantic_score + "%";
+            document.getElementById("keywordWeight").textContent = `(Weight: ${(data.keyword_weight * 100).toFixed(0)}%)`;
+            document.getElementById("semanticWeight").textContent = `(Weight: ${(data.semantic_weight * 100).toFixed(0)}%)`;
             document.getElementById("corrected_text").textContent = data.corrected_text || "No text extracted";
 
             // Show OCR warning banner if OCR confidence was low
