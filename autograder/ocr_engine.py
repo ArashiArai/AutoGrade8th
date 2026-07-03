@@ -83,7 +83,7 @@ def preprocess_image(image_path):
     return sharpened
 
 
-def run_ocr(image_path, confidence_threshold=0.4):
+def run_ocr(image_path, confidence_threshold=0.2):
     """
     Run OCR on image with preprocessing and confidence filtering.
     

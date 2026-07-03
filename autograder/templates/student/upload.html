@@ -192,6 +192,16 @@
           </h4>
         </div>
         <div class="card-body p-4">
+          <div class="alert alert-info border-0 mb-3 d-flex align-items-center justify-content-between">
+            <span>
+              <i class="ri-information-line me-2"></i>
+              Need to submit multiple questions? 
+            </span>
+            <a href="{% url 'student_interface_multi' %}" class="btn btn-success btn-sm">
+              <i class="ri-file-list-3-line me-1"></i>Multi-Submit
+            </a>
+          </div>
+
           <form id="uploadForm" enctype="multipart/form-data">
             {% csrf_token %}
 
@@ -304,9 +314,14 @@
             </div>
           </div>
           
-          <button class="btn btn-warning w-100" onclick="location.reload()">
-            Submit Another Answer
-          </button>
+          <div class="d-grid gap-2">
+            <button class="btn btn-success" id="downloadPdfBtn" onclick="downloadPDF()">
+              <i class="ri-download-2-line me-2"></i>Download Report Card (PDF)
+            </button>
+            <button class="btn btn-warning" onclick="location.reload()">
+              <i class="ri-refresh-line me-2"></i>Submit Another Answer
+            </button>
+          </div>
         </div>
       </div>
 
@@ -329,6 +344,18 @@
     </div>
 
     <script>
+      let currentAnswerId = null; // Store answer ID for PDF download
+
+      function downloadPDF() {
+        if (!currentAnswerId) {
+          alert('No submission data available for download');
+          return;
+        }
+        
+        // Trigger PDF download
+        window.location.href = `/api/download-report/${currentAnswerId}/`;
+      }
+
       document.getElementById("uploadForm").addEventListener("submit", async (e) => {
         e.preventDefault();
 
@@ -390,6 +417,9 @@
           const data = await response.json();
 
           if (data.success) {
+            // Store answer ID for PDF download
+            currentAnswerId = data.answer_id;
+            
             document.querySelector(".card").classList.add("d-none");
             document.getElementById("resultCard").classList.remove("d-none");
 
